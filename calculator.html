@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator – Mark’s Portfolio</title>
+
+  <style>
+    /* Avalanche color palette */
+    :root {
+      --avs-maroon: #8b2635;
+      --avs-blue: #236192;
+      --avs-cream: #f0e6d2;
+      --dark-bg: #1b1b1b;
+      --dark-border: #333;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--dark-bg);
+      color: white;
+    }
+
+    /* NAVBAR */
+    nav#pages {
+      background: var(--avs-maroon);
+      padding: 10px 0;
+    }
+
+    nav#pages ul {
+      list-style: none;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav#pages a {
+      color: var(--avs-cream);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav#pages a:hover {
+      color: white;
+      text-decoration: underline;
+    }
+
+    /* PAGE HEADER */
+    header {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--avs-cream);
+    }
+
+    /* CALCULATOR TABLE */
+    .calc-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    table {
+      border-collapse: collapse;
+      background: #222;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 20px #000;
+    }
+
+    td {
+      border: 1px solid var(--dark-border);
+      padding: 20px;
+      width: 70px;
+      height: 70px;
+      text-align: center;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--avs-cream);
+    }
+
+    td:hover {
+      background: #333;
+    }
+
+    #display {
+      background: black;
+      color: #0f0;
+      text-align: right;
+      font-size: 32px;
+      padding: 20px;
+    }
+
+    .operator {
+      background: var(--avs-blue);
+    }
+
+    .operator:hover {
+      background: #1a4b6d;
+    }
+
+    .equals {
+      background: var(--avs-maroon);
+      color: white;
+      font-weight: bold;
+    }
+
+    .equals:hover {
+      background: #6c1d29;
+    }
+
+    .clear {
+      background: #444;
+    }
+
+    .clear:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav id="pages">
+    <ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../bio/index.html">Bio</a></li>
+      <li><a href="../links/index.html">Links</a></li>
+      <li><a href="../lists/index.html">Lists</a></li>
+      <li><a href="../tables/tables.html">Tables</a></li>
+      <li><a href="calculator.html">Calculator</a></li>
+    </ul>
+  </nav>
+
+  <!-- HEADER -->
+  <header>
+    <h1>Advanced Calculator</h1>
+    <p>Built with HTML, CSS, and JavaScript</p>
+  </header>
+
+  <!-- CALCULATOR -->
+  <div class="calc-container">
+    <table>
+      <tr>
+        <td id="display" colspan="4">0</td>
+      </tr>
+      <tr>
+        <td onclick="press('7')">7</td>
+        <td onclick="press('8')">8</td>
+        <td onclick="press('9')">9</td>
+        <td class="operator" onclick="setOp('/')">÷</td>
+      </tr>
+      <tr>
+        <td onclick="press('4')">4</td>
+        <td onclick="press('5')">5</td>
+        <td onclick="press('6')">6</td>
+        <td class="operator" onclick="setOp('*')">×</td>
+      </tr>
+      <tr>
+        <td onclick="press('1')">1</td>
+        <td onclick="press('2')">2</td>
+        <td onclick="press('3')">3</td>
+        <td class="operator" onclick="setOp('-')">−</td>
+      </tr>
+      <tr>
+        <td colspan="2" onclick="press('0')">0</td>
+        <td class="clear" onclick="clearDisplay()">C</td>
+        <td class="operator" onclick="setOp('+')">+</td>
+      </tr>
+      <tr>
+        <td colspan="4" class="equals" onclick="calculate()">=</td>
+      </tr>
+    </table>
+  </div>
+
+<script>
+  let firstNumber = "";
+  let secondNumber = "";
+  let operator = "";
+  let enteringSecond = false;
+
+  function updateDisplay(value) {
+    document.getElementById("display").textContent = value;
+  }
+
+  function press(num) {
+    if (!enteringSecond) {
+      firstNumber += num;
+      updateDisplay(firstNumber);
+    } else {
+      secondNumber += num;
+      updateDisplay(secondNumber);
+    }
+  }
+
+  function setOp(op) {
+    if (firstNumber === "") return;
+    operator = op;
+    enteringSecond = true;
+  }
+
+  function clearDisplay() {
+    firstNumber = "";
+    secondNumber = "";
+    operator = "";
+    enteringSecond = false;
+    updateDisplay("0");
+  }
+
+  function calculate() {
+    if (firstNumber === "" || secondNumber === "" || operator === "") return;
+
+    const a = parseFloat(firstNumber);
+    const b = parseFloat(secondNumber);
+    let result = 0;
+
+    switch (operator) {
+      case "+": result = a + b; break;
+      case "-": result = a - b; break;
+      case "*": result = a * b; break;
+      case "/":
+        if (b === 0) {
+          updateDisplay("Error");
+          return;
+        }
+        result = a / b;
+        break;
+    }
+
+    updateDisplay(result);
+
+    // Reset logic for chaining operations
+    firstNumber = result.toString();
+    secondNumber = "";
+    operator = "";
+    enteringSecond = false;
+  }
+</script>
+
+</body>
+</html>
